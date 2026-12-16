@@ -1,0 +1,102 @@
+:root {
+  --ink: #14130f;
+  --muted: #6b675e;
+  --line: #e4e0d6;
+  --paper: #fbf9f4;
+  --accent: #1f6f4a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: inherit; }
+
+.wrap { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+
+header.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.brand span { color: var(--muted); font-weight: 400; }
+
+nav a { margin-left: 18px; color: var(--muted); text-decoration: none; font-size: 14px; }
+nav a:hover { color: var(--ink); }
+
+h1 { font-size: 28px; letter-spacing: -0.02em; margin: 32px 0 6px; }
+p.lede { color: var(--muted); margin: 0 0 24px; max-width: 60ch; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+
+.card {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card .emoji { font-size: 26px; }
+.card h3 { margin: 0; font-size: 16px; }
+.card .blurb { color: var(--muted); font-size: 14px; margin: 0; flex: 1; }
+.card .price { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+button {
+  font: inherit;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #fff;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+button.ghost { background: transparent; color: var(--ink); }
+button:disabled { opacity: 0.45; cursor: default; }
+
+.row { display: flex; gap: 10px; align-items: center; }
+input[type="text"] {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  width: 100%;
+}
+
+.toast {
+  margin: 18px 0;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: #fff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.toast.error { border-left-color: #b3261e; }
+
+.line-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.total { display: flex; justify-content: space-between; padding: 18px 0; font-weight: 650; }
+.muted { color: var(--muted); font-size: 14px; }
