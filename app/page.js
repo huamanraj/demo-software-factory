@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { createElement as h, useState } from 'react';
 import Link from 'next/link';
 import { products } from '../lib/products';
 import { useCart } from '../lib/cart';
@@ -38,7 +38,8 @@ export default function HomePage() {
   function handleSearch(event) {
     event.preventDefault();
     try {
-      const pattern = new RegExp(search, 'i');
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(escapedSearch, 'i');
       const matches = products.filter((product) => pattern.test(product.name));
       reportBug(SEARCH_CODE);
       setMessage({ text: `${matches.length} of ${products.length} products match. Sentry got ${SEARCH_CODE}.` });
@@ -60,54 +61,49 @@ export default function HomePage() {
     }
   }
 
-  return (
-    <main className="wrap">
-      <header className="top">
-        <div className="brand">
-          Demo Shop <span>· coffee gear</span>
-        </div>
-        <nav>
-          <Link href="/cart">Cart ({items.length})</Link>
-        </nav>
-      </header>
-
-      <h1>Small gear, good coffee</h1>
-      <p className="lede">
-        Every button here reports an error to Sentry, on every click, and the page stays usable. The README lists
-        each button and the error name it produces.
-      </p>
-
-      <form className="row" onSubmit={handleSearch} style={{ marginBottom: 20 }}>
-        <input
-          type="text"
-          value={search}
-          placeholder="Search products"
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <button type="submit" className="ghost">
-          Search
-        </button>
-      </form>
-
-      {message ? <div className="toast">{message.text}</div> : null}
-
-      <div className="grid">
-        {products.map((product) => (
-          <article className="card" key={product.id}>
-            <div className="emoji">{product.emoji}</div>
-            <h3>{product.name}</h3>
-            <p className="blurb">{product.blurb}</p>
-            <div className="price">{product.price ? formatPrice(product.price) : 'Price on request'}</div>
-            {product.soldOut ? (
-              <button className="ghost" onClick={() => handleNotify(product)}>
-                Notify me
-              </button>
-            ) : (
-              <button onClick={() => handleAdd(product)}>Add to cart</button>
-            )}
-          </article>
-        ))}
-      </div>
-    </main>
+  return h(
+    'main',
+    { className: 'wrap' },
+    h(
+      'header',
+      { className: 'top' },
+      h('div', { className: 'brand' }, 'Demo Shop ', h('span', null, '· coffee gear')),
+      h('nav', null, h(Link, { href: '/cart' }, `Cart (${items.length})`)),
+    ),
+    h('h1', null, 'Small gear, good coffee'),
+    h(
+      'p',
+      { className: 'lede' },
+      'Every button here reports an error to Sentry, on every click, and the page stays usable. The README lists each button and the error name it produces.',
+    ),
+    h(
+      'form',
+      { className: 'row', onSubmit: handleSearch, style: { marginBottom: 20 } },
+      h('input', {
+        type: 'text',
+        value: search,
+        placeholder: 'Search products',
+        onChange: (event) => setSearch(event.target.value),
+      }),
+      h('button', { type: 'submit', className: 'ghost' }, 'Search'),
+    ),
+    message ? h('div', { className: 'toast' }, message.text) : null,
+    h(
+      'div',
+      { className: 'grid' },
+      products.map((product) =>
+        h(
+          'article',
+          { className: 'card', key: product.id },
+          h('div', { className: 'emoji' }, product.emoji),
+          h('h3', null, product.name),
+          h('p', { className: 'blurb' }, product.blurb),
+          h('div', { className: 'price' }, product.price ? formatPrice(product.price) : 'Price on request'),
+          product.soldOut
+            ? h('button', { className: 'ghost', onClick: () => handleNotify(product) }, 'Notify me')
+            : h('button', { onClick: () => handleAdd(product) }, 'Add to cart'),
+        ),
+      ),
+    ),
   );
 }
