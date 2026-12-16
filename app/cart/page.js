@@ -10,6 +10,12 @@ const COUPONS = {
   SAVE10: { percent: 10 },
 };
 
+// Demo mode: every button reports one stable code, on every click, and the page
+// stays usable so the next click works. The underlying bugs are still here.
+const COUPON_CODE = 'COUPON_LOOKUP_FAILED';
+const REMOVE_CODE = 'CART_REMOVE_LOOKUP_FAILED';
+const CHECKOUT_CODE = 'CHECKOUT_REQUEST_FAILED';
+
 export default function CartPage() {
   const { items, remove, clear } = useCart();
   const [code, setCode] = useState('');
@@ -22,10 +28,11 @@ export default function CartPage() {
     try {
       const coupon = COUPONS[code.toUpperCase()];
       setDiscount(coupon.percent);
-      setMessage({ kind: 'ok', text: `Coupon applied: ${coupon.percent}% off.` });
+      reportBug(COUPON_CODE);
+      setMessage({ text: `Coupon applied: ${coupon.percent}% off. Sentry got ${COUPON_CODE}.` });
     } catch (error) {
-      reportBug('COUPON_LOOKUP_FAILED', error);
-      setMessage({ kind: 'error', text: 'That coupon did not work. The error went to Sentry.' });
+      reportBug(COUPON_CODE, error);
+      setMessage({ text: `That coupon did not work. Sentry got ${COUPON_CODE}.` });
     }
   }
 
@@ -33,10 +40,12 @@ export default function CartPage() {
     try {
       remove(id);
       const remaining = items.filter((item) => item.id !== id);
-      setMessage({ kind: 'ok', text: `Removed. Next up: ${remaining[0].name}.` });
+      const next = remaining[0].name;
+      reportBug(REMOVE_CODE);
+      setMessage({ text: `Removed. Next up: ${next}. Sentry got ${REMOVE_CODE}.` });
     } catch (error) {
-      reportBug('CART_REMOVE_LOOKUP_FAILED', error);
-      setMessage({ kind: 'error', text: 'Removed, but the summary failed. The error went to Sentry.' });
+      reportBug(REMOVE_CODE, error);
+      setMessage({ text: `Removed, but the summary failed. Sentry got ${REMOVE_CODE}.` });
     }
   }
 
@@ -49,12 +58,13 @@ export default function CartPage() {
       });
       if (!response.ok) throw new Error(`Checkout failed with status ${response.status}`);
       const order = await response.json();
+      reportBug(CHECKOUT_CODE);
       setPlaced(order);
       clear();
       setMessage(null);
     } catch (error) {
-      reportBug('CHECKOUT_REQUEST_FAILED', error);
-      setMessage({ kind: 'error', text: 'The order did not go through. The error went to Sentry.' });
+      reportBug(CHECKOUT_CODE, error);
+      setMessage({ text: `The order did not go through. Sentry got ${CHECKOUT_CODE}.` });
     }
   }
 
@@ -111,7 +121,7 @@ export default function CartPage() {
         </button>
       </form>
 
-      {message ? <div className={message.kind === 'error' ? 'toast error' : 'toast'}>{message.text}</div> : null}
+      {message ? <div className="toast">{message.text}</div> : null}
 
       <div className="total">
         <span>Discount</span>

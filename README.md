@@ -1,6 +1,41 @@
 # Demo Shop
 
-A tiny Next.js storefront used as a test target: browse products, add to cart, apply a coupon, place an order. It has six deliberate bugs, each of which throws on a specific click and reports to Sentry. Fixing them is a good end-to-end test of an agent that can read a stack trace and change code.
+A tiny Next.js storefront used as a test target. Browse products, add to cart, apply a coupon, place an order.
+
+Every button reports an error to Sentry, on every click, under a stable name of its own. The click still does its job, the page stays usable, and the next click works, so you can click the same button again and again.
+
+## Buttons and the error each one produces
+
+| Page | Button | Error name in Sentry |
+|------|--------|----------------------|
+| Shop | **Search** | `SEARCH_BAD_PATTERN` |
+| Shop | **Add to cart** on Pour-over Kettle | `ADD_TO_CART_KETTLE_FAILED` |
+| Shop | **Add to cart** on Hand Grinder | `ADD_TO_CART_GRINDER_FAILED` |
+| Shop | **Add to cart** on Ceramic Dripper | `ADD_TO_CART_DRIPPER_FAILED` |
+| Shop | **Add to cart** on Pocket Scale | `ADD_TO_CART_SCALE_FAILED` |
+| Shop | **Add to cart** on Ethiopia Guji | `ADD_TO_CART_BEANS_FAILED` |
+| Shop | **Add to cart** on Mystery Box | `CART_TOTAL_FAILED` |
+| Shop | **Notify me** on Barista Server | `PRODUCT_NOTIFY_MISSING` |
+| Cart | **Remove** on a line | `CART_REMOVE_LOOKUP_FAILED` |
+| Cart | **Apply** a coupon | `COUPON_LOOKUP_FAILED` |
+| Cart | **Place order** | `CHECKOUT_REQUEST_FAILED` |
+
+Each event carries a `demo_bug` tag with the same code, so you can filter the project by button.
+
+## The real bugs underneath
+
+The always-on errors are demo wiring. Underneath them are ordinary bugs, so a fix has something to fix:
+
+| Code | What is actually wrong |
+|------|------------------------|
+| `CART_TOTAL_FAILED` | The Mystery Box product has no `price`, and the cart total calls `price.toFixed(2)` on it. |
+| `SEARCH_BAD_PATTERN` | The search box is passed straight to `new RegExp()`, so a query like `(` throws. |
+| `PRODUCT_NOTIFY_MISSING` | The handler calls `product.onNotify()`, which does not exist on the product. |
+| `CART_REMOVE_LOOKUP_FAILED` | The handler reads `remaining[0].name` after the list is empty. |
+| `COUPON_LOOKUP_FAILED` | The coupon is read from the map with no existence check, then `.percent` is read from `undefined`. |
+| `CHECKOUT_REQUEST_FAILED` | The server route reads `item.sku` and the client sends `item.id`, so `/api/checkout` returns 500. |
+
+When a bug is fixed, the demo error for that button still fires, because the point of this app is that every click produces an event. To turn the always-on errors off and leave only the real bugs, remove the `reportBug` calls in `app/page.js` and `app/cart/page.js`; the catches around them are the real error handling.
 
 ## Run it locally
 
@@ -16,26 +51,9 @@ Open http://localhost:3000.
 1. Push this repo to GitHub (already done if you are reading it there).
 2. Go to vercel.com, click **Add New**, then **Project**.
 3. Pick `demo-software-factory` from the list, leave every setting alone, click **Deploy**.
-4. Vercel gives you a URL like `demo-software-factory.vercel.app`. Open it.
+4. Vercel gives you a URL like `demo-software-factory.vercel.app`. Open it and click any button.
 
 No environment variables are needed: the Sentry DSN is in `lib/sentry-dsn.js`, and a DSN is a public key that only lets a client send events to one project.
-
-## The bugs
-
-Every bug sets a stable error name, so the Sentry issue title starts with the code below and the project can be filtered by the `demo_bug` tag.
-
-| # | Code | Click that triggers it | What goes wrong |
-|---|------|------------------------|-----------------|
-| 1 | `CART_TOTAL_FAILED` | **Add to cart** on **Mystery Box** | The product has no `price`, and the cart total calls `price.toFixed(2)` on it. |
-| 2 | `SEARCH_BAD_PATTERN` | Type `(` in the search box and press **Search** | The query is passed straight to `new RegExp()`. |
-| 3 | `PRODUCT_NOTIFY_MISSING` | **Notify me** on **Barista Server** | The handler calls `product.onNotify()`, which does not exist. |
-| 4 | `COUPON_LOOKUP_FAILED` | Type `HELLO` in the coupon box and press **Apply** | The coupon is read from the map with no existence check, then `.percent` is read from `undefined`. |
-| 5 | `CART_REMOVE_LOOKUP_FAILED` | Put one item in the cart, open **Cart**, press **Remove** | The handler reads `remaining[0].name` after the list is empty. |
-| 6 | `CHECKOUT_REQUEST_FAILED` | With items in the cart, press **Place order** | The server route reads `item.sku`, the client sends `item.id`, so the API returns 500. Shows up server-side in Sentry. |
-
-The first five are caught in the click handler, so the page stays usable and a line appears saying the error went to Sentry. The sixth is a real 500 from `/api/checkout`.
-
-Coupon `SAVE10` does work, which gives you a passing path to compare against.
 
 ## Where the errors go
 
@@ -49,10 +67,10 @@ Client errors arrive through `instrumentation-client.js`, server errors through 
 ## Layout
 
 ```
-app/page.js          product list, add to cart, search, notify
+app/page.js          product list, search, add to cart, notify
 app/cart/page.js     cart, coupon, remove, place order
 app/api/checkout/    the checkout endpoint
 lib/products.js      the catalogue, including the product with no price
 lib/cart.js          cart state in localStorage
-lib/report-bug.js    sends a caught error to Sentry with its bug code
+lib/report-bug.js    sends an error to Sentry under its button's code
 ```
