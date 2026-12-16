@@ -74,3 +74,4 @@ lib/products.js      the catalogue, including the product with no price
 lib/cart.js          cart state in localStorage
 lib/report-bug.js    sends an error to Sentry under its button's code
 ```
+Committed by the factory commit step.
