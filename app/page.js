@@ -38,9 +38,8 @@ export default function HomePage() {
   function handleSearch(event) {
     event.preventDefault();
     try {
-      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const pattern = new RegExp(escapedSearch, 'i');
-      const matches = products.filter((product) => pattern.test(product.name));
+      const query = search.toLowerCase();
+      const matches = products.filter((product) => product.name.toLowerCase().includes(query));
       reportBug(SEARCH_CODE);
       setMessage({ text: `${matches.length} of ${products.length} products match. Sentry got ${SEARCH_CODE}.` });
     } catch (error) {
