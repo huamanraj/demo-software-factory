@@ -25,8 +25,10 @@ export default function HomePage() {
     try {
       add(product);
       const all = [...items, product];
-      const prices = all.map((item) => Number(item.price.toFixed(2)));
-      const total = prices.reduce((sum, price) => sum + price, 0);
+      const total = all.reduce((sum, item) => {
+        const price = Number(item.price);
+        return Number.isFinite(price) ? sum + Number(price.toFixed(2)) : sum;
+      }, 0);
       reportBug(code);
       setMessage({ text: `Added ${product.name}. Cart total ${formatPrice(total)}. Sentry got ${code}.` });
     } catch (error) {
