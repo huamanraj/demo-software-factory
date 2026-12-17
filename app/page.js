@@ -8,8 +8,8 @@ import { formatPrice } from '../lib/money';
 import { reportBug } from '../lib/report-bug';
 
 // Demo mode: buttons report one stable code, on every click, and the page
-// stays usable so the next click works. The dripper add-to-cart action is an
-// exception: it performs normally without generating a demo error.
+// stays usable so the next click works. The dripper and beans add-to-cart
+// actions are exceptions: they perform normally without generating a demo error.
 const SEARCH_CODE = 'SEARCH_BAD_PATTERN';
 
 function addCodeFor(product) {
@@ -23,7 +23,7 @@ export default function HomePage() {
 
   function handleAdd(product) {
     const code = addCodeFor(product);
-    const shouldReport = product.id !== 'dripper';
+    const shouldReport = product.id !== 'dripper' && product.id !== 'beans';
     try {
       add(product);
       const all = [...items, product];
