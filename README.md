@@ -2,7 +2,7 @@
 
 A tiny Next.js storefront used as a test target. Browse products, add to cart, apply a coupon, place an order.
 
-Most buttons report an error to Sentry, on every click, under a stable name of their own. The click still does its job, the page stays usable, and the next click works, so you can click the same button again and again. Adding the Ceramic Dripper to the cart is an exception and does not report a demo error.
+Most buttons report an error to Sentry, on every click, under a stable name of their own. The click still does its job, the page stays usable, and the next click works. Adding the Ceramic Dripper and Ethiopia Guji to the cart are exceptions and do not report a demo error.
 
 ## Buttons and the error each one produces
 
@@ -12,7 +12,6 @@ Most buttons report an error to Sentry, on every click, under a stable name of t
 | Shop | **Add to cart** on Pour-over Kettle | `ADD_TO_CART_KETTLE_FAILED` |
 | Shop | **Add to cart** on Hand Grinder | `ADD_TO_CART_GRINDER_FAILED` |
 | Shop | **Add to cart** on Pocket Scale | `ADD_TO_CART_SCALE_FAILED` |
-| Shop | **Add to cart** on Ethiopia Guji | `ADD_TO_CART_BEANS_FAILED` |
 | Shop | **Add to cart** on Mystery Box | `CART_TOTAL_FAILED` |
 | Shop | **Notify me** on Barista Server | `PRODUCT_NOTIFY_MISSING` |
 | Cart | **Remove** on a line | `CART_REMOVE_LOOKUP_FAILED` |
