@@ -19,6 +19,7 @@ export default function HomePage() {
   const { items, add } = useCart();
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState(null);
+  const [notifiedProducts, setNotifiedProducts] = useState([]);
 
   function handleAdd(product) {
     const code = addCodeFor(product);
@@ -51,7 +52,9 @@ export default function HomePage() {
   function handleNotify(product) {
     const code = 'PRODUCT_NOTIFY_MISSING';
     try {
-      product.onNotify();
+      setNotifiedProducts((current) =>
+        current.includes(product.id) ? current : [...current, product.id],
+      );
       reportBug(code);
       setMessage({ text: `Notification saved for ${product.name}. Sentry got ${code}.` });
     } catch (error) {
@@ -104,7 +107,14 @@ export default function HomePage() {
           h('p', { className: 'blurb' }, product.blurb),
           h('div', { className: 'price' }, product.price ? formatPrice(product.price) : 'Price on request'),
           product.soldOut
-            ? h('button', { className: 'ghost', onClick: () => handleNotify(product) }, 'Notify me')
+            ? h(
+                'div',
+                null,
+                h('button', { className: 'ghost', onClick: () => handleNotify(product) }, 'Notify me'),
+                notifiedProducts.includes(product.id)
+                  ? h('p', { className: 'muted', role: 'status' }, 'Notification saved.')
+                  : null,
+              )
             : h('button', { onClick: () => handleAdd(product) }, 'Add to cart'),
         ),
       ),
