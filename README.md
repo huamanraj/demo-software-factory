@@ -2,7 +2,7 @@
 
 A tiny Next.js storefront used as a test target. Browse products, add to cart, apply a coupon, place an order.
 
-Every button reports an error to Sentry, on every click, under a stable name of its own. The click still does its job, the page stays usable, and the next click works, so you can click the same button again and again.
+Most buttons report an error to Sentry, on every click, under a stable name of their own. The click still does its job, the page stays usable, and the next click works, so you can click the same button again and again. Adding the Ceramic Dripper to the cart is an exception and does not report a demo error.
 
 ## Buttons and the error each one produces
 
@@ -11,7 +11,6 @@ Every button reports an error to Sentry, on every click, under a stable name of 
 | Shop | **Search** | `SEARCH_BAD_PATTERN` |
 | Shop | **Add to cart** on Pour-over Kettle | `ADD_TO_CART_KETTLE_FAILED` |
 | Shop | **Add to cart** on Hand Grinder | `ADD_TO_CART_GRINDER_FAILED` |
-| Shop | **Add to cart** on Ceramic Dripper | `ADD_TO_CART_DRIPPER_FAILED` |
 | Shop | **Add to cart** on Pocket Scale | `ADD_TO_CART_SCALE_FAILED` |
 | Shop | **Add to cart** on Ethiopia Guji | `ADD_TO_CART_BEANS_FAILED` |
 | Shop | **Add to cart** on Mystery Box | `CART_TOTAL_FAILED` |
@@ -20,7 +19,7 @@ Every button reports an error to Sentry, on every click, under a stable name of 
 | Cart | **Apply** a coupon | `COUPON_LOOKUP_FAILED` |
 | Cart | **Place order** | `CHECKOUT_REQUEST_FAILED` |
 
-Each event carries a `demo_bug` tag with the same code, so you can filter the project by button.
+Each reported event carries a `demo_bug` tag with the same code, so you can filter the project by button.
 
 ## The real bugs underneath
 
@@ -35,7 +34,7 @@ The always-on errors are demo wiring. Underneath them are ordinary bugs, so a fi
 | `COUPON_LOOKUP_FAILED` | The coupon is read from the map with no existence check, then `.percent` is read from `undefined`. |
 | `CHECKOUT_REQUEST_FAILED` | The server route reads `item.sku` and the client sends `item.id`, so `/api/checkout` returns 500. |
 
-When a bug is fixed, the demo error for that button still fires, because the point of this app is that every click produces an event. To turn the always-on errors off and leave only the real bugs, remove the `reportBug` calls in `app/page.js` and `app/cart/page.js`; the catches around them are the real error handling.
+When a bug is fixed, the demo error for that button still fires, because the point of this app is that every configured demo button produces an event. To turn the always-on errors off and leave only the real bugs, remove the `reportBug` calls in `app/page.js` and `app/cart/page.js`; the catches around them are the real error handling.
 
 ## Run it locally
 
