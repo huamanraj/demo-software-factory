@@ -7,8 +7,9 @@ import { useCart } from '../lib/cart';
 import { formatPrice } from '../lib/money';
 import { reportBug } from '../lib/report-bug';
 
-// Demo mode: every button reports one stable code, on every click, and the page
-// stays usable so the next click works. The underlying bugs are still here.
+// Demo mode: buttons report one stable code, on every click, and the page
+// stays usable so the next click works. The dripper add-to-cart action is an
+// exception: it performs normally without generating a demo error.
 const SEARCH_CODE = 'SEARCH_BAD_PATTERN';
 
 function addCodeFor(product) {
@@ -22,16 +23,25 @@ export default function HomePage() {
 
   function handleAdd(product) {
     const code = addCodeFor(product);
+    const shouldReport = product.id !== 'dripper';
     try {
       add(product);
       const all = [...items, product];
       const prices = all.map((item) => Number(item.price.toFixed(2)));
       const total = prices.reduce((sum, price) => sum + price, 0);
-      reportBug(code);
-      setMessage({ text: `Added ${product.name}. Cart total ${formatPrice(total)}. Sentry got ${code}.` });
+      if (shouldReport) reportBug(code);
+      setMessage({
+        text: shouldReport
+          ? `Added ${product.name}. Cart total ${formatPrice(total)}. Sentry got ${code}.`
+          : `Added ${product.name}. Cart total ${formatPrice(total)}.`,
+      });
     } catch (error) {
-      reportBug(code, error);
-      setMessage({ text: `Added ${product.name}, but the total could not be worked out. Sentry got ${code}.` });
+      if (shouldReport) reportBug(code, error);
+      setMessage({
+        text: shouldReport
+          ? `Added ${product.name}, but the total could not be worked out. Sentry got ${code}.`
+          : `Added ${product.name}, but the total could not be worked out.`,
+      });
     }
   }
 
@@ -78,7 +88,7 @@ export default function HomePage() {
     h(
       'p',
       { className: 'lede' },
-      'Every button here reports an error to Sentry, on every click, and the page stays usable. The README lists each button and the error name it produces.',
+      'Most buttons here report an error to Sentry, on every click, and the page stays usable. The README lists each button and the error name it produces.',
     ),
     h(
       'form',
