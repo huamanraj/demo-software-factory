@@ -40,9 +40,13 @@ export default function CartPage() {
     try {
       remove(id);
       const remaining = items.filter((item) => item.id !== id);
-      const next = remaining[0].name;
+      const next = remaining[0]?.name;
       reportBug(REMOVE_CODE);
-      setMessage({ text: `Removed. Next up: ${next}. Sentry got ${REMOVE_CODE}.` });
+      setMessage({
+        text: next
+          ? `Removed. Next up: ${next}. Sentry got ${REMOVE_CODE}.`
+          : `Removed. Your cart is now empty. Sentry got ${REMOVE_CODE}.`,
+      });
     } catch (error) {
       reportBug(REMOVE_CODE, error);
       setMessage({ text: `Removed, but the summary failed. Sentry got ${REMOVE_CODE}.` });
