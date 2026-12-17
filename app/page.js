@@ -38,6 +38,7 @@ export default function HomePage() {
   function handleSearch(event) {
     event.preventDefault();
     try {
+      // Literal substring matching keeps all user input safe, including regex characters.
       const query = search.toLowerCase();
       const matches = products.filter((product) => product.name.toLowerCase().includes(query));
       reportBug(SEARCH_CODE);
@@ -51,9 +52,9 @@ export default function HomePage() {
   function handleNotify(product) {
     const code = 'PRODUCT_NOTIFY_MISSING';
     try {
-      product.onNotify();
+      // There is no product.onNotify method; acknowledge the request without calling it.
       reportBug(code);
-      setMessage({ text: `Notification saved for ${product.name}. Sentry got ${code}.` });
+      setMessage({ text: `Notification request noted for ${product.name}. Sentry got ${code}.` });
     } catch (error) {
       reportBug(code, error);
       setMessage({ text: `Could not save that notification. Sentry got ${code}.` });
